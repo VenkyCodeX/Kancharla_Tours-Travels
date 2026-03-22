@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Seat Booking – Kancharla Tours & Travels</title>
+  <meta name="description" content="Book your seat online with Kancharla Tours and Travels, Hyderabad. Select route, pick seat, confirm via WhatsApp."/>
+  <link rel="stylesheet" href="booking.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="logo-box"><img src="assets/logo.jpg" alt="KTT Logo" style="width:100%;height:100%;object-fit:cover;border-radius:9px;"/></div>
+    <span>Kancharla Tours<small>& Travels</small></span>
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="index.html#services" class="nav-link">Services</a>
+    <a href="admin.html" class="nav-link">Admin</a>
+    <a href="tel:+919246460009" class="nav-cta">📞 Call Now</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner fu">
+    <div class="hero-badge">🎟️ Online Seat Booking</div>
+    <h1>Book Your Journey<br>with <span>Comfort</span></h1>
+    <p>RedBus-style seat selection. Choose your seat,<br>confirm via WhatsApp — done in minutes.</p>
+    <div class="hero-btns">
+      <a href="#app" class="btn-hero">🗓️ Book Now</a>
+      <a href="tel:+919246460009" class="btn-hero2">📞 Call Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- ALERT -->
+<div id="alertBox"></div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- STEP BAR -->
+  <div class="stepbar fu">
+    <div class="sb-step active" data-step="1">
+      <div class="sb-num">1</div>
+      <div class="sb-lbl">Select Route</div>
+    </div>
+    <div class="sb-line" data-after="1"></div>
+    <div class="sb-step" data-step="2">
+      <div class="sb-num">2</div>
+      <div class="sb-lbl">Choose Seat</div>
+    </div>
+    <div class="sb-line" data-after="2"></div>
+    <div class="sb-step" data-step="3">
+      <div class="sb-num">3</div>
+      <div class="sb-lbl">Your Details</div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 1: ROUTE ═══ -->
+  <div class="panel show fu" data-step="1">
+    <div class="panel-title">🛣️ Select Your Route</div>
+    <div class="panel-sub">Choose pickup city, destination and travel date to find available seats</div>
+
+    <div class="route-form">
+      <div class="fg">
+        <label>From (Pickup)</label>
+        <select id="fromCity">
+          <option value="" disabled selected>Select city</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>To (Destination)</label>
+        <select id="toCity">
+          <option value="" disabled selected>Select city</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Travel Date</label>
+        <input type="date" id="travelDate"/>
+      </div>
+      <button class="btn-find" onclick="searchRoute()">🔍 Find Seats</button>
+    </div>
+
+    <div class="popular">
+      <div class="pop-label">Popular Routes</div>
+      <div class="pills">
+        <button class="pill" onclick="quickRoute('Hyderabad','Vijayawada')">Hyderabad → Vijayawada</button>
+        <button class="pill" onclick="quickRoute('Hyderabad','Bangalore')">Hyderabad → Bangalore</button>
+        <button class="pill" onclick="quickRoute('Hyderabad','Tirupati')">Hyderabad → Tirupati</button>
+        <button class="pill" onclick="quickRoute('Hyderabad','Chennai')">Hyderabad → Chennai</button>
+        <button class="pill" onclick="quickRoute('Hyderabad','Mumbai')">Hyderabad → Mumbai</button>
+        <button class="pill" onclick="quickRoute('Hyderabad','Pune')">Hyderabad → Pune</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 2: SEAT SELECTION ═══ -->
+  <div class="panel fu" data-step="2">
+    <button class="btn-back" onclick="showStep(1)">← Back</button>
+    <div class="panel-title">💺 Choose Your Seat</div>
+    <div class="panel-sub">Select a vehicle below, then click available seats (green) to reserve them</div>
+
+    <div class="seat-layout">
+
+      <!-- LEFT: Bus Preview -->
+      <div class="bus-preview-card">
+        <img id="bpcImg" src="" alt="Vehicle" class="bpc-img"/>
+        <div class="bpc-body">
+          <div class="bpc-badge">🚌 Actual Vehicle View</div>
+          <h3 id="bpcName"></h3>
+          <p id="bpcType"></p>
+          <p id="bpcAmenities" style="margin-top:4px;font-size:.7rem;color:#64748b;"></p>
+          <div class="bpc-stats">
+            <div class="bpc-stat"><span>Route</span><strong id="bpcRoute"></strong></div>
+            <div class="bpc-stat"><span>Departure</span><strong id="bpcDep"></strong></div>
+            <div class="bpc-stat"><span>Arrival</span><strong id="bpcArr"></strong></div>
+            <div class="bpc-stat"><span>Available Seats</span><strong id="bpcAvail"></strong></div>
+            <div class="bpc-stat"><span>Fare / Seat</span><strong id="bpcFare"></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Seat Map -->
+      <div class="seatmap-wrap">
+
+        <!-- Route pill -->
+        <div class="route-pill" id="routePill"></div>
+
+        <!-- Vehicle tabs -->
+        <div class="vtabs" id="vtabs"></div>
+
+        <!-- Legend -->
+        <div class="sm-header">
+          <h4>🗺️ Seat Map</h4>
+          <div class="legend">
+            <div class="leg"><div class="leg-box lb-avail"></div>Available</div>
+            <div class="leg"><div class="leg-box lb-booked"></div>Booked</div>
+            <div class="leg"><div class="leg-box lb-sel"></div>Selected</div>
+          </div>
+        </div>
+
+        <!-- Bus body -->
+        <div class="bus-body">
+          <div id="seatMap"></div>
+        </div>
+
+        <!-- Selected bar -->
+        <div class="sel-bar" id="selBar">
+          <span class="sel-bar-lbl">Selected:</span>
+          <div class="sel-chips"><span style="color:var(--muted);font-size:.75rem;">No seat selected</span></div>
+          <button class="btn-proceed" disabled>Continue →</button>
+        </div>
+
+      </div><!-- /seatmap-wrap -->
+    </div><!-- /seat-layout -->
+  </div>
+
+  <!-- ═══ STEP 3: BOOKING FORM ═══ -->
+  <div class="panel fu" data-step="3" id="bookFormPanel">
+    <button class="btn-back" onclick="showStep(2)">← Back</button>
+    <div class="panel-title">📝 Your Details</div>
+    <div class="panel-sub">Fill in your details to confirm the booking via WhatsApp</div>
+
+    <div class="booking-layout">
+
+      <!-- Form -->
+      <div>
+        <form id="bookForm" novalidate>
+          <div class="bform-grid">
+            <div class="fg">
+              <label>Full Name *</label>
+              <input type="text" id="fName" placeholder="Your full name" required/>
+            </div>
+            <div class="fg">
+              <label>Phone Number *</label>
+              <input type="tel" id="fPhone" placeholder="+91 XXXXX XXXXX" required/>
+            </div>
+            <div class="fg">
+              <label>Route</label>
+              <input type="text" id="fRoute" class="ro" readonly/>
+            </div>
+            <div class="fg">
+              <label>Travel Date</label>
+              <input type="text" id="fDate" class="ro" readonly/>
+            </div>
+            <div class="fg">
+              <label>Vehicle</label>
+              <input type="text" id="fVehicle" class="ro" readonly/>
+            </div>
+            <div class="fg">
+              <label>Selected Seat(s)</label>
+              <input type="text" id="fSeats" class="ro" readonly/>
+            </div>
+            <div class="fg bform-full">
+              <label>Special Requests (optional)</label>
+              <textarea id="fNote" placeholder="Pickup time, special needs, etc."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn-book">🚀 Confirm Booking via WhatsApp</button>
+        </form>
+      </div>
+
+      <!-- Summary sidebar -->
+      <div id="summaryCard" class="summary-card"></div>
+
+    </div>
+  </div>
+
+  <!-- SUCCESS (shown after submit) -->
+  <div id="successPanel" style="display:none;background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(26,60,110,.09);"></div>
+
+</div><!-- /app -->
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 Kancharla Tours & Travels, Hyderabad &nbsp;|&nbsp;
+    <a href="tel:+919246460009">+91 92464 60009</a> &nbsp;|&nbsp;
+    <a href="index.html">← Back to Home</a> &nbsp;|&nbsp;
+    <a href="admin.html">Admin Panel</a> &nbsp;|&nbsp;
+    Developed by Venky
+  </p>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/919246460009" class="float-wa" target="_blank" title="Chat on WhatsApp">💬</a>
+
+<script src="booking.js"></script>
+</body>
+</html>

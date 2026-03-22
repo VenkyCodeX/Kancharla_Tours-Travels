@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – Kancharla Tours & Travels</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blue: #1a3c6e;
+      --blue-light: #2563eb;
+      --orange: #f97316;
+      --white: #fff;
+      --gray: #f8fafc;
+      --text: #1e293b;
+      --text-light: #64748b;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--blue);
+      padding: 0 5%;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,.2);
+    }
+    .header-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-icon { width: 38px; height: 38px; background: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .header-logo span { color: #fff; font-weight: 700; font-size: 1rem; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .badge-count { background: var(--orange); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: .8rem; font-weight: 700; }
+    .btn-back { background: rgba(255,255,255,.12); color: #fff; padding: 7px 16px; border-radius: 8px; text-decoration: none; font-size: .85rem; font-weight: 600; transition: background .2s; }
+    .btn-back:hover { background: rgba(255,255,255,.22); }
+
+    /* ── MAIN ── */
+    main { padding: 32px 5%; max-width: 1300px; margin: 0 auto; }
+
+    /* ── STATS ── */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); text-align: center; }
+    .stat-card .num { font-size: 2rem; font-weight: 800; color: var(--blue); }
+    .stat-card .lbl { font-size: .78rem; color: var(--text-light); text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    }
+    .toolbar input, .toolbar select {
+      padding: 9px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: .88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .toolbar input:focus, .toolbar select:focus { border-color: var(--blue-light); }
+    .toolbar input { flex: 1; min-width: 180px; }
+    .btn-clear { background: #fee2e2; color: #dc2626; border: none; padding: 9px 18px; border-radius: 8px; font-size: .85rem; font-weight: 700; cursor: pointer; transition: background .2s; margin-left: auto; }
+    .btn-clear:hover { background: #fecaca; }
+    .btn-export { background: var(--blue); color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-size: .85rem; font-weight: 700; cursor: pointer; transition: background .2s; }
+    .btn-export:hover { background: var(--blue-light); }
+    .date-filter-wrap { display: flex; align-items: center; gap: 8px; }
+    .date-filter-wrap label { font-size: .82rem; color: var(--text-light); font-weight: 600; white-space: nowrap; }
+    .btn-date-clear { background: none; border: none; color: var(--text-light); font-size: 1rem; cursor: pointer; padding: 0 4px; line-height: 1; }
+    .btn-date-clear:hover { color: #dc2626; }
+
+    /* ── DATE SUMMARY ── */
+    .date-summary { background: linear-gradient(135deg, var(--blue) 0%, #2563eb 100%); border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+    .ds-title { font-size: 1rem; font-weight: 700; flex: 1; min-width: 160px; }
+    .ds-title small { display: block; font-size: .75rem; font-weight: 400; opacity: .8; margin-top: 2px; }
+    .ds-stat { text-align: center; }
+    .ds-stat .ds-num { font-size: 1.6rem; font-weight: 800; }
+    .ds-stat .ds-lbl { font-size: .7rem; opacity: .8; text-transform: uppercase; letter-spacing: .5px; }
+    .ds-rev { color: #fbbf24; }
+    .ds-divider { width: 1px; height: 40px; background: rgba(255,255,255,.25); }
+
+    /* ── TABLE ── */
+    .table-wrap { background: var(--white); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--blue); }
+    thead th { color: #fff; padding: 14px 16px; text-align: left; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: 14px 16px; font-size: .88rem; vertical-align: top; }
+    .td-name { font-weight: 700; color: var(--blue); }
+    .td-phone a { color: var(--blue-light); text-decoration: none; font-weight: 600; }
+    .td-phone a:hover { color: var(--orange); }
+    .vehicle-tag { background: rgba(249,115,22,.1); color: var(--orange); padding: 3px 10px; border-radius: 20px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+    .td-date { color: var(--text-light); font-size: .82rem; }
+    .td-msg { color: var(--text-light); font-size: .82rem; max-width: 160px; }
+    .btn-wa { background: #25d366; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: .78rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; transition: background .2s; }
+    .btn-wa:hover { background: #1ebe5d; }
+    .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 6px; font-size: .78rem; font-weight: 700; cursor: pointer; transition: background .2s; margin-left: 6px; }
+    .btn-del:hover { background: #fecaca; }
+
+    /* ── EMPTY ── */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 1rem; }
+
+    /* ── PAGINATION ── */
+    .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .page-btn { background: var(--white); border: 1.5px solid #e2e8f0; color: var(--text); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: .85rem; font-weight: 600; transition: .2s; }
+    .page-btn:hover, .page-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* ── MODAL ── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 999; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: 16px; padding: 32px; max-width: 480px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+    .modal h3 { font-size: 1.2rem; color: var(--blue); margin-bottom: 16px; }
+    .modal-row { display: flex; gap: 8px; margin-bottom: 10px; font-size: .9rem; }
+    .modal-row strong { min-width: 110px; color: var(--text-light); font-weight: 600; }
+    .modal-close { background: var(--blue); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; cursor: pointer; font-weight: 700; margin-top: 16px; width: 100%; font-size: .9rem; }
+
+    /* ── REVENUE SECTION ── */
+    .rev-section { background: var(--white); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 24px; margin-top: 24px; }
+    .rev-title { font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 16px; }
+    .rev-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: .88rem; }
+    .rev-row:last-child { border-bottom: none; }
+    .rev-date { color: var(--text); font-weight: 600; }
+    .rev-meta { color: var(--text-light); font-size: .78rem; margin-top: 2px; }
+    .rev-amount { font-weight: 800; color: var(--orange); font-size: 1rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      main { padding: 16px 3%; }
+
+      /* Header compact */
+      header { padding: 0 3%; height: auto; min-height: 56px; flex-wrap: wrap; gap: 6px; padding-top: 8px; padding-bottom: 8px; }
+      .header-logo span { font-size: .88rem; }
+      .badge-count { font-size: .72rem; padding: 3px 9px; }
+      .btn-back { font-size: .75rem; padding: 5px 10px; }
+
+      /* Stats 2-col */
+      .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+      .stat-card { padding: 14px 10px; }
+      .stat-card .num { font-size: 1.5rem; }
+
+      /* Toolbar full-width controls */
+      .toolbar { padding: 12px; gap: 8px; }
+      .toolbar input, .toolbar select { width: 100%; min-width: unset; flex: unset; }
+      .date-filter-wrap { width: 100%; }
+      .date-filter-wrap input { flex: 1; }
+      .btn-export, .btn-clear { flex: 1; margin-left: 0; }
+
+      /* Table: horizontal scroll */
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 520px; }
+
+      /* Hide less important columns */
+      thead th:nth-child(1), tbody td:nth-child(1),
+      thead th:nth-child(7), tbody td:nth-child(7),
+      thead th:nth-child(8), tbody td:nth-child(8) { display: none; }
+
+      thead th, tbody td { padding: 10px 10px; font-size: .8rem; }
+    }
+
+    @media (max-width: 480px) {
+      /* Stats 2-col stays, just smaller */
+      .stat-card .num { font-size: 1.3rem; }
+
+      /* Hide Seats column too, viewable in modal */
+      thead th:nth-child(5), tbody td:nth-child(5) { display: none; }
+
+      /* Action buttons stacked */
+      .btn-wa, .btn-del { display: block; width: 100%; margin: 2px 0; text-align: center; }
+      .btn-del { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="header-logo">
+    <div class="logo-icon"><img src="assets/logo.jpg" alt="KTT Logo" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"/></div>
+    <span>Admin Panel</span>
+  </a>
+  <div class="header-right">
+    <span class="badge-count" id="totalBadge">0 Bookings</span>
+    <a href="index.html" class="btn-back">← Back to Site</a>
+    <span style="color:rgba(255,255,255,.45);font-size:.72rem;">Developed by Venky</span>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">Total Bookings</div></div>
+    <div class="stat-card"><div class="num" id="statToday">0</div><div class="lbl">Today</div></div>
+    <div class="stat-card"><div class="num" id="statWeek">0</div><div class="lbl">This Week</div></div>
+    <div class="stat-card"><div class="num" id="statRevToday" style="color:#2563eb;">₹0</div><div class="lbl">Today's Revenue</div></div>
+    <div class="stat-card"><div class="num" id="statRevWeek" style="color:#16a34a;">₹0</div><div class="lbl">This Week Revenue</div></div>
+    <div class="stat-card" style="cursor:pointer;" onclick="toggleTotalRev(this)">
+      <div class="num" id="statRevTotal" style="color:var(--orange);filter:blur(6px);user-select:none;">₹0</div>
+      <div class="lbl">Total Revenue <span id="revToggleHint" style="font-size:.7rem;color:var(--orange);">👁 tap to reveal</span></div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="🔍 Search by name, phone, location..." oninput="renderTable()" />
+    <select id="vehicleFilter" onchange="renderTable()">
+      <option value="">All Vehicles</option>
+      <option>Swift Dzire (4 Seater)</option>
+      <option>Toyota Innova (7 Seater)</option>
+      <option>Maruti Ertiga (6 Seater)</option>
+      <option>Tempo Traveller (12–17 Seater)</option>
+    </select>
+    <div class="date-filter-wrap">
+      <label>📅 Date:</label>
+      <input type="date" id="dateFilter" onchange="renderTable(); renderDateSummary();" style="flex:unset;min-width:unset;" />
+      <button class="btn-date-clear" onclick="clearDateFilter()" title="Clear date">✕</button>
+    </div>
+    <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn-clear" onclick="clearAll()">🗑 Clear All</button>
+  </div>
+
+  <!-- Date Summary Banner -->
+  <div class="date-summary" id="dateSummary" style="display:none;"></div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Route</th>
+          <th>Seat(s)</th>
+          <th>Date</th>
+          <th>Vehicle</th>
+          <th>Booked At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookingTableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="icon">📋</div>
+      <p>No bookings found.</p>
+    </div>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+
+  <!-- Revenue by Date -->
+  <div class="rev-section" id="revSection" style="display:none;">
+    <div class="rev-title">📅 Revenue by Date</div>
+    <div id="revByDate"></div>
+  </div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <h3>📋 Booking Details</h3>
+    <div id="modalContent"></div>
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<script>
+  const PER_PAGE = 10;
+  let currentPage = 1;
+  let allBookings = [];
+
+  function loadBookings() {
+    allBookings = JSON.parse(localStorage.getItem('ktt_bookings') || '[]');
+  }
+
+  function saveBookings() {
+    localStorage.setItem('ktt_bookings', JSON.stringify(allBookings));
+  }
+
+  function getFiltered() {
+    const q  = document.getElementById('searchInput').value.toLowerCase();
+    const vf = document.getElementById('vehicleFilter').value;
+    const df = document.getElementById('dateFilter').value; // yyyy-mm-dd
+    return allBookings.filter(b => {
+      const matchQ = !q  || [b.name, b.phone, b.pickup, b.drop, b.route].some(v => v && v.toLowerCase().includes(q));
+      const matchV = !vf || b.vehicle === vf;
+      const matchD = !df || b.date === formatDateForCompare(df) || b.date === df;
+      return matchQ && matchV && matchD;
+    });
+  }
+
+  // Convert yyyy-mm-dd → formats used in b.date (e.g. "Mon, 21 Jul 2025" or raw)
+  function formatDateForCompare(ymd) {
+    return new Date(ymd + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+  }
+
+  function clearDateFilter() {
+    document.getElementById('dateFilter').value = '';
+    renderTable();
+    document.getElementById('dateSummary').style.display = 'none';
+  }
+
+  function renderDateSummary() {
+    const df = document.getElementById('dateFilter').value;
+    const el = document.getElementById('dateSummary');
+    if (!df) { el.style.display = 'none'; return; }
+    const filtered = getFiltered();
+    const rev = filtered.reduce((s, b) => s + parseFare(b), 0);
+    const label = new Date(df + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    el.style.display = 'flex';
+    el.innerHTML =
+      `<div class="ds-title">📅 ${label}<small>Filtered results for selected date</small></div>
+       <div class="ds-stat"><div class="ds-num">${filtered.length}</div><div class="ds-lbl">Bookings</div></div>
+       <div class="ds-divider"></div>
+       <div class="ds-stat ds-rev"><div class="ds-num">₹${rev.toLocaleString('en-IN')}</div><div class="ds-lbl">Revenue</div></div>
+       <div class="ds-divider"></div>
+       <div class="ds-stat"><div class="ds-num">${filtered.filter(b => parseFare(b) > 0).length}</div><div class="ds-lbl">Paid Seats</div></div>`;
+  }
+
+  function toggleTotalRev(card) {
+    const el = document.getElementById('statRevTotal');
+    const hint = document.getElementById('revToggleHint');
+    const hidden = el.style.filter !== 'none' && el.style.filter !== '';
+    el.style.filter = hidden ? 'none' : 'blur(6px)';
+    hint.textContent = hidden ? '🙈 tap to hide' : '👁 tap to reveal';
+  }
+
+  function parseFare(b) {
+    const raw = b.fare || '';
+    const n = parseInt(raw.replace(/[^\d]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function isSameDay(b) {
+    const n = new Date();
+    if (b.ts) {
+      const d = new Date(b.ts);
+      return d.getDate() === n.getDate() && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
+    }
+    // fallback: parse Indian locale string "dd/mm/yyyy, ..."
+    if (b.timestamp) {
+      const parts = b.timestamp.split('/');
+      if (parts.length >= 3) {
+        const day = parseInt(parts[0]), mon = parseInt(parts[1]) - 1, yr = parseInt(parts[2]);
+        return day === n.getDate() && mon === n.getMonth() && yr === n.getFullYear();
+      }
+    }
+    return false;
+  }
+
+  function isThisWeek(b) {
+    const weekAgo = Date.now() - 7 * 86400000;
+    if (b.ts) return b.ts >= weekAgo;
+    if (b.timestamp) {
+      const parts = b.timestamp.split('/');
+      if (parts.length >= 3) {
+        const yr = parseInt(parts[2]), mon = parseInt(parts[1]) - 1, day = parseInt(parts[0]);
+        return new Date(yr, mon, day).getTime() >= weekAgo;
+      }
+    }
+    return false;
+  }
+
+  function renderStats() {
+    const total = allBookings.length;
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('totalBadge').textContent = total + ' Booking' + (total !== 1 ? 's' : '');
+
+    const todayBookings = allBookings.filter(isSameDay);
+    const weekBookings  = allBookings.filter(isThisWeek);
+    document.getElementById('statToday').textContent = todayBookings.length;
+    document.getElementById('statWeek').textContent  = weekBookings.length;
+
+    const totalRev = allBookings.reduce((s, b) => s + parseFare(b), 0);
+    const weekRev  = weekBookings.reduce((s, b) => s + parseFare(b), 0);
+    const todayRev = todayBookings.reduce((s, b) => s + parseFare(b), 0);
+    document.getElementById('statRevTotal').textContent = '\u20b9' + totalRev.toLocaleString('en-IN');
+    document.getElementById('statRevWeek').textContent  = '\u20b9' + weekRev.toLocaleString('en-IN');
+    document.getElementById('statRevToday').textContent = '\u20b9' + todayRev.toLocaleString('en-IN');
+
+    // Revenue by date
+    const revMap = {};
+    allBookings.forEach(b => {
+      const fare = parseFare(b);
+      if (!fare) return;
+      const dateKey = b.date || (b.timestamp ? b.timestamp.split(',')[0] : 'Unknown');
+      if (!revMap[dateKey]) revMap[dateKey] = { total: 0, count: 0 };
+      revMap[dateKey].total += fare;
+      revMap[dateKey].count++;
+    });
+    const revEntries = Object.entries(revMap).sort((a, b) => {
+      // sort by date descending
+      const da = new Date(a[0].split('/').reverse().join('-'));
+      const db = new Date(b[0].split('/').reverse().join('-'));
+      return db - da;
+    });
+    const revSection = document.getElementById('revSection');
+    const revByDate  = document.getElementById('revByDate');
+    if (revEntries.length === 0) {
+      revSection.style.display = 'none';
+    } else {
+      revSection.style.display = 'block';
+      revByDate.innerHTML = revEntries.map(([date, d]) =>
+        `<div class="rev-row">
+          <div>
+            <div class="rev-date">\ud83d\udcc5 ${date}</div>
+            <div class="rev-meta">${d.count} booking${d.count !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="rev-amount">\u20b9${d.total.toLocaleString('en-IN')}</div>
+        </div>`
+      ).join('');
+    }
+  }
+
+  function renderTable() {
+    const filtered = getFiltered();
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > totalPages) currentPage = 1;
+
+    const start = (currentPage - 1) * PER_PAGE;
+    const page = filtered.slice(start, start + PER_PAGE);
+
+    const tbody = document.getElementById('bookingTableBody');
+    const empty = document.getElementById('emptyState');
+
+    if (page.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      tbody.innerHTML = page.map((b, i) => `
+        <tr>
+          <td style="color:var(--text-light);font-size:.8rem;">${start + i + 1}</td>
+          <td class="td-name" style="cursor:pointer;" onclick="showDetail(${allBookings.indexOf(b)})">${esc(b.name)}</td>
+          <td class="td-phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></td>
+          <td><span style="font-weight:600;">${esc(b.route||b.pickup||'')}</span>${b.drop?`<br><span style="color:var(--text-light);font-size:.8rem;">→ ${esc(b.drop)}</span>`:''}</td>
+          <td><span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700;">${esc(b.seats||'–')}</span></td>
+          <td class="td-date">${esc(b.date)}</td>
+          <td><span class="vehicle-tag">${esc(b.vehicle)}</span></td>
+          <td class="td-date">${esc(b.timestamp)}</td>
+          <td>
+            <a class="btn-wa" href="https://wa.me/${b.phone.replace(/\D/g,'')}" target="_blank">💬 WA</a>
+            <button class="btn-del" onclick="deleteBooking(${allBookings.indexOf(b)})">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    const pg = document.getElementById('pagination');
+    if (totalPages <= 1) { pg.innerHTML = ''; return; }
+    let html = '';
+    for (let i = 1; i <= totalPages; i++) {
+      html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+    }
+    pg.innerHTML = html;
+  }
+
+  function goPage(n) { currentPage = n; renderTable(); }
+
+  function showDetail(idx) {
+    const b = allBookings[idx];
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-row"><strong>Name:</strong> ${esc(b.name)}</div>
+      <div class="modal-row"><strong>Phone:</strong> <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+      <div class="modal-row"><strong>Pickup:</strong> ${esc(b.pickup)}</div>
+      <div class="modal-row"><strong>Drop:</strong> ${esc(b.drop)}</div>
+      <div class="modal-row"><strong>Date:</strong> ${esc(b.date)}</div>
+      <div class="modal-row"><strong>Vehicle:</strong> ${esc(b.vehicle)}</div>
+      <div class="modal-row"><strong>Message:</strong> ${esc(b.message || 'N/A')}</div>
+      <div class="modal-row"><strong>Booked At:</strong> ${esc(b.timestamp)}</div>
+    `;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay'))
+      document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function deleteBooking(idx) {
+    if (!confirm('Delete this booking?')) return;
+    allBookings.splice(idx, 1);
+    saveBookings();
+    renderStats();
+    renderTable();
+  }
+
+  function clearAll() {
+    if (!confirm('Clear ALL bookings? This cannot be undone.')) return;
+    allBookings = [];
+    saveBookings();
+    renderStats();
+    renderTable();
+  }
+
+  function exportCSV() {
+    if (allBookings.length === 0) { alert('No bookings to export.'); return; }
+    const headers = ['Name', 'Phone', 'Pickup', 'Drop', 'Date', 'Vehicle', 'Message', 'Booked At'];
+    const rows = allBookings.map(b => [b.name, b.phone, b.pickup, b.drop, b.date, b.vehicle, b.message, b.timestamp].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'ktt_bookings_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Init
+  loadBookings();
+  renderStats();
+  renderTable();
+</script>
+</body>
+</html>
